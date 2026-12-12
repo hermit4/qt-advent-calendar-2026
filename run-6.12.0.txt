@@ -1,0 +1,220 @@
+$ timeout -k 2 30 b6.12.0/race_demo data-race
+Qt 6.12.0 mode=data-race
+expected=800000 actual=437537 (不一致)
+exit=1
+$ timeout -k 2 30 b6.12.0/race_demo data-race
+Qt 6.12.0 mode=data-race
+expected=800000 actual=421658 (不一致)
+exit=1
+$ timeout -k 2 30 b6.12.0/race_demo data-race
+Qt 6.12.0 mode=data-race
+expected=800000 actual=405771 (不一致)
+exit=1
+$ timeout -k 2 30 b6.12.0/race_demo locked
+Qt 6.12.0 mode=locked
+expected=800000 actual=800000 (一致)
+exit=0
+logical x20:       7 final balance=-10 negative_seen=1
+logical x20:       7 final balance=-20 negative_seen=1
+logical x20:       4 final balance=-30 negative_seen=1
+logical x20:       2 final balance=0 negative_seen=0
+$ timeout -k 2 30 b6.12.0/race_demo logical-fixed
+Qt 6.12.0 mode=logical-fixed
+final balance=0 negative_seen=0
+exit=0
+$ timeout -k 2 30 b6.12.0/rwlock_demo concurrent
+Qt 6.12.0 mode=concurrent
+QReadWriteLock(read): max concurrent = 4
+QMutex             : max concurrent = 1
+exit=0
+$ timeout -k 2 30 b6.12.0/rwlock_demo writer-priority
+Qt 6.12.0 mode=writer-priority
+new reader got the lock while a writer was waiting: 0 / 20
+exit=0
+$ timeout -k 2 30 b6.12.0/rwlock_demo upgrade
+Qt 6.12.0 mode=upgrade
+NonRecursive: tryLockForWrite while holding read lock = false
+Recursive   : tryLockForWrite while holding read lock = false
+exit=0
+$ timeout -k 2 30 b6.12.0/rwlock_cache
+valueOrCompute wrong_values=0
+Qt 6.12.0 reads=1088 mixed_generation_seen=0
+exit=0
+$ timeout -k 2 3 b6.12.0/rwlock_demo upgrade-hang
+Qt 6.12.0 mode=upgrade-hang
+calling lockForWrite() while holding the read lock...
+exit=124
+$ timeout -k 2 30 b6.12.0/tss_demo kinds
+Qt 6.12.0 mode=kinds
+main (QCoreApplication のスレッド): [in-thread] hadBefore=0 hasLocalData(after set)=1 localData-ok=1 seen=main tid=46938 | [outside] warnings=0 destroyed=0
+  [~Tracker QThread: creating thread]
+QThread (wait 後): [in-thread] hadBefore=0 hasLocalData(after set)=1 localData-ok=1 seen=QThread tid=20335 | [outside] warnings=0 destroyed=1
+  [~Tracker std::thread: creating thread]
+std::thread (join 後): [in-thread] hadBefore=0 hasLocalData(after set)=1 localData-ok=1 seen=std::thread tid=20335 | [outside] warnings=0 destroyed=1
+  [~Tracker pthread: creating thread]
+pthread_create (join 後): [in-thread] hadBefore=0 hasLocalData(after set)=1 localData-ok=1 seen=pthread tid=20335 | [outside] warnings=0 destroyed=1
+  [~TlsTracker]
+thread_local in std::thread (join 後): destroyed=1
+QThreadPool task1 完了直後(スレッドは待機中。データは残っている): [in-thread] hadBefore=0 hasLocalData(after set)=1 localData-ok=1 seen=pool-task1 tid=20335 | [outside] warnings=0 destroyed=0
+QThreadPool task2(task1 と同じスレッドを再利用): [in-thread] hadBefore=1 hasLocalData(after set)=1 localData-ok=1 seen=pool-task1 tid=20335 | [outside] warnings=0 destroyed=0
+  [~Tracker pool-task1: creating thread]
+  task2 は task1 と同じスレッド: 1(task2 が見たデータの label=pool-task1)
+QThreadPool 600ms 待った後(スレッドが期限切れで終了): [outside] destroyed=1
+QThreadPool 既定の有効期限 完了直後: [in-thread] hadBefore=0 hasLocalData(after set)=1 localData-ok=1 seen=pool-default tid=20335 | [outside] warnings=0 destroyed=0
+  [~Tracker pool-default: creating thread]
+  [~Tracker pool-waitForDone: creating thread]
+QThreadPool 既定の有効期限 プール破棄後: [outside] destroyed=1
+QThreadPool waitForDone() 後: [in-thread] hadBefore=0 hasLocalData(after set)=1 localData-ok=1 seen=pool-waitForDone tid=20335 | [outside] warnings=0 destroyed=1
+QtConcurrent::run 1 回目: [in-thread] hadBefore=0 hasLocalData(after set)=1 localData-ok=1 seen=concurrent1 tid=20335 | [outside] warnings=0 destroyed=0
+QtConcurrent::run 2 回目: [in-thread] hadBefore=1 hasLocalData(after set)=1 localData-ok=1 seen=concurrent1 tid=20335 | [outside] warnings=0 destroyed=0
+  2 回目は 1 回目と同じスレッド: 1(見えたデータの label=concurrent1)。main で実行: 0
+QtConcurrent::run(...).waitForFinished() をすぐ呼んだ場合: タスクが main スレッドで実行された=1 hadBefore=1 seen=main(情報。実行ごとに変わりうる。main で動いた場合、見えたデータは main 自身のもの)
+  [~Tracker concurrent1: creating thread]
+  [~Tracker main: creating thread]
+  [atexit: process is exiting, destroyed=2]
+exit=0
+$ timeout -k 2 30 b6.12.0/tss_demo pool-reuse
+  [~Tracker pool-reuse: creating thread]
+Qt 6.12.0 mode=pool-reuse
+pool-reuse: task1 thread_local=0 hasLocalData=0 / task2 thread_local=1 hasLocalData=1 / 同じスレッド=1 / [outside] destroyed=0
+  [atexit: process is exiting, destroyed=1]
+exit=0
+$ timeout -k 2 30 b6.12.0/tss_demo separation
+Qt 6.12.0 mode=separation
+separation: expected=2000000 sum of per-thread counters=2000000
+  [atexit: process is exiting, destroyed=0]
+exit=0
+$ timeout -k 2 30 b6.12.0/tss_demo not-protection
+Qt 6.12.0 mode=not-protection
+not-protection: expected=800000 actual=519354
+  Holder destroyed=4(スレッドの終了時に QThreadStorage が delete した)。shared はまだ有効で、読むと 519354(delete されていない。所有者は main)
+  [atexit: process is exiting, destroyed=0]
+exit=0
+$ timeout -k 2 30 b6.12.0/tss_demo ownership
+  [~Owned A]
+  [~Owned B]
+Qt 6.12.0 mode=ownership
+set A: destroyed=0 hasLocalData=1
+set B (A を上書き): destroyed=1(A が即座に破棄された)
+set nullptr: destroyed=2 hasLocalData=0
+set C (thread 終了前): destroyed=2
+  [~Owned C]
+after join: destroyed=3(C がスレッドの終了時に破棄された)
+ポインタを自分で delete してから setLocalData / スレッド終了を迎えると二重解放になる(実行していない)
+  [atexit: process is exiting, destroyed=3]
+exit=0
+$ timeout -k 2 30 b6.12.0/tss_demo storage-outlived
+QThreadStorage: entry 6 destroyed before end of thread 0x782798000c30
+Qt 6.12.0 mode=storage-outlived
+QThreadStorage を破棄(スレッドは生存中): destroyed=0(データは破棄されない)
+スレッド終了後: destroyed=0 warnings=1(データは delete されず漏れる)
+  [~Tracker outlived: another thread]
+自分で delete した後: destroyed=1
+  [atexit: process is exiting, destroyed=1]
+exit=0
+$ timeout -k 2 30 b6.12.0/tss_demo storage-id-reuse
+  [~Tracker stale-data: creating thread]
+Qt 6.12.0 mode=storage-id-reuse
+storage-id-reuse: fresh.hasLocalData()=1 seen=stale-data(fresh は何も設定していない)
+スレッド終了後: destroyed=1 warnings=0(delete したのは fresh ではない。終了時の処理が、再利用された id に登録されている delete 用の関数を呼んだ。QThreadStorage のデストラクタが delete したわけではない)
+  [atexit: process is exiting, destroyed=1]
+exit=0
+$ timeout -k 2 30 b6.12.0/tss_demo exit-access
+Qt 6.12.0 mode=exit-access
+exit-access(std::thread): destructor の中の hasLocalData()=0 / 破棄中に設定した新しいデータ: 破棄された回数 total=1(1 なら元のデータだけで、新しいデータは漏れた)
+  自分で delete した後: total=2
+exit-access(QThread): destructor の中の hasLocalData()=0 / 破棄中に設定した新しいデータ: 破棄された回数 total=1(1 なら元のデータだけで、新しいデータは漏れた)
+  自分で delete した後: total=2
+  [atexit: process is exiting, destroyed=0]
+exit=0
+$ timeout -k 2 30 b6.12.0/tss_demo main-exit
+Qt 6.12.0 mode=main-exit
+main() が戻る直前: destroyed=0 warnings=0
+  [~Tracker main-exit(global storage): creating thread]
+  [QCoreApplication 破棄の直後: destroyed=1]
+  [atexit: process is exiting, destroyed=1]
+exit=0
+$ timeout -k 2 30 b6.12.0/tss_demo main-exit-local
+Qt 6.12.0 mode=main-exit-local
+QThreadStorage を破棄した直後: destroyed=0
+main() が戻る直前: destroyed=0 warnings=0
+  [QCoreApplication 破棄の直後: destroyed=0]
+  [atexit: process is exiting, destroyed=0]
+exit=0
+$ timeout -k 2 30 b6.12.0/timeout_demo trylock
+Qt 6.12.0 mode=trylock
+trylock: both finished, retries=3
+note: tryLock が false でも、デッドロックとは限らない(保持者が遅いだけかもしれない)。解放して再試行しても、ライブロックや飢餓はありうる。
+exit=0
+$ timeout -k 2 30 b6.12.0/timeout_demo trylock-deadline
+Qt 6.12.0 mode=trylock-deadline
+[1] 逆順の 2 スレッド(共通の期限 1000 ms)
+  thread 1 (a -> b): ok attempts=1 elapsed=150 ms (期限 1000 ms)
+  thread 2 (b -> a): ok attempts=2 elapsed=320 ms (期限 1000 ms)
+  両方成功か(成功は保証されない。この実行の結果): 1
+[2] 1 つ目(a)を別スレッドが 600 ms 保持、期限 200 ms: failed attempts=1 elapsed=200 ms, 失敗後に b を取れた(何も持ち越していない)=1
+[3] 2 つ目(b)を別スレッドが 600 ms 保持、期限 200 ms: failed attempts=3 elapsed=200 ms, 失敗後に a を取れた(取得済みのロックを解放した)=1
+(elapsed が期限より少し大きくなることがある。厳密な上限は保証しない)
+note: tryLock が false でも、デッドロックとは限らない(保持者が遅いだけかもしれない)。解放して再試行しても、ライブロックや飢餓はありうる。
+exit=0
+$ timeout -k 2 30 b6.12.0/timeout_demo trylock-livelock-risk
+Qt 6.12.0 mode=trylock-livelock-risk
+同じ間隔で譲り合う(退避 5 ms と 5 ms): 10 回中 両方成功=10 片方だけ成功=0 両方失敗=0
+間隔を変える(退避 5 ms と 13 ms): 10 回中 両方成功=10 片方だけ成功=0 両方失敗=0
+(結果は実行ごとに変わる。期限を付けたので止まりはしないが、成功は保証されない。ぶつかり続ける例が出なかったことは、起きないことの証明ではない)
+note: tryLock が false でも、デッドロックとは限らない(保持者が遅いだけかもしれない)。解放して再試行しても、ライブロックや飢餓はありうる。
+exit=0
+$ timeout -k 2 30 b6.12.0/timeout_demo slow-holder
+Qt 6.12.0 mode=slow-holder
+slow-holder: tryLock(100ms) = false (デッドロックではない。保持者が 300ms 持っているだけ)
+exit=0
+$ timeout -k 2 30 b6.12.0/timeout_demo ordered-scoped
+Qt 6.12.0 mode=ordered-scoped
+ordered-scoped: std::scoped_lock(a,b) と (b,a) を 10 万回ずつ。done=2 counter=200000(期待 200000)
+  これは std::scoped_lock の検証で、取得順序を統一する方法の検証ではない(ordered-explicit を参照)
+exit=0
+$ timeout -k 2 30 b6.12.0/timeout_demo ordered-explicit
+Qt 6.12.0 mode=ordered-explicit
+ordered-explicit: アドレス順に統一して (a,b) と (b,a) を 10 万回ずつ。done=2 counter=200000(期待 200000)
+exit=0
+$ timeout -k 2 30 b6.12.0/timeout_demo semaphore
+Qt 6.12.0 mode=semaphore
+after normal path: available=1
+after early return: available=1
+after exception: available=1
+manual acquire without release: available=0
+tryAcquire(1, QDeadlineTimer(100ms)) = false
+exit=0
+$ timeout -k 2 30 b6.12.0/timeout_demo wait-timeout
+Qt 6.12.0 mode=wait-timeout
+wait(QDeadlineTimer(200ms)) returned false after 200 ms; another thread could not lock after wait: 1; another thread could lock after unlock: 1
+exit=0
+$ timeout -k 2 30 b6.12.0/timeout_demo wait-deadline
+Qt 6.12.0 mode=wait-deadline
+wait-deadline(100 ms 後に生産者が入れる): QWaitCondition ok=1 value=42 elapsed=100 ms / std::condition_variable_any ok=1 value=43 elapsed=0 ms(期限 300 ms)
+wait-deadline(生産者なし): QWaitCondition ok=0 value=0 elapsed=300 ms / std::condition_variable_any ok=0 value=0 elapsed=300 ms(期限 300 ms)
+exit=0
+wait-if: consumers that woke up and found the queue empty = 1
+wait-if: consumers that woke up and found the queue empty = 1
+wait-if: consumers that woke up and found the queue empty = 1
+wait-if: consumers that woke up and found the queue empty = 1
+wait-if: consumers that woke up and found the queue empty = 1
+wait-while: consumers that woke up and found the queue empty = 0
+wait-while: consumers that woke up and found the queue empty = 0
+wait-while: consumers that woke up and found the queue empty = 0
+wait-while: consumers that woke up and found the queue empty = 0
+wait-while: consumers that woke up and found the queue empty = 0
+$ timeout -k 2 3 b6.12.0/timeout_demo deadlock
+Qt 6.12.0 mode=deadlock
+waiting for threads (they will deadlock)...
+exit=124
+$ timeout -k 2 30 b6.12.0/std_interop
+Qt 6.12.0 __cplusplus=202002
+1 QMutexLocker locker(&m): CTAD OK -> QMutexLocker<QMutex>
+2 std::lock_guard<QMutex> OK
+3 std::scoped_lock(QMutex, QMutex) OK
+4 QMutexLocker<std::mutex> OK
+5 std::condition_variable_any + QMutex OK
+6 QRecursiveMutex nested lock OK
+7 QSemaphore::try_acquire (std-style name): 1
+exit=0
