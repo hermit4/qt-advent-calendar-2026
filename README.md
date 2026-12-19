@@ -7,6 +7,7 @@
 |---|---|---|
 | 5 日目 | Qtのログ出力を使いこなそう | `qt-logging/` |
 | — | Qtでスレッドの同期について学ぼう(その2) | `qt-thread-sync-2/` |
+| — | Qt Quickのプロジェクトを整理する | `qt-quick-project-layout/` |
 
 ## 前提
 - Qt 6.8.3 と 6.12.0、CMake でビルドします。動作は x86_64 の PC(Ubuntu 24.04、gcc 13.3.0)で確かめました。
